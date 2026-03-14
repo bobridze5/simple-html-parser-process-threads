@@ -7,33 +7,43 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
-import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class Worker {
+public class ProcessWorker {
     public static void main(String[] args) {
-        PetType petType = PetType.valueOf(args[0]);
-        int threads = Integer.parseInt(args[1]);
-
-        String targetUrl = petType.getUrl();
-        String label = petType.getLabel();
+        String label = args[0];
+        String targetUrl = args[1];
+        int threads = Integer.parseInt(args[2]);
+        boolean showLogs = Boolean.parseBoolean(args[3]);
 
         Map<String, AtomicInteger> map = new ConcurrentHashMap<>();
 
-        System.out.println("Получил вот это: \nURL:" + targetUrl + "  LABEL:" + label + "  threads: " + threads);
+        if (showLogs) {
+            System.out.println("Данные: \nURL:" + targetUrl + "  LABEL:" + label + "  threads: " + threads);
+        }
+
         try {
             Document document = Jsoup.connect(targetUrl)
                     .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                     .timeout(10000)
                     .get();
             List<String> links = document.select("div.item-title > a").eachAttr("abs:href");
+            int total = links.size();
+            AtomicInteger processedCount = new AtomicInteger(0);
 
-
-            ExecutorService executorService = Executors.newFixedThreadPool(threads);
+            AtomicInteger count = new AtomicInteger(1);
+            ExecutorService executorService = Executors.newFixedThreadPool(
+                    threads,
+                    (r) -> new Thread(r, label + "-" + count.getAndIncrement())
+            );
 
 
             for (String link : links) {
-                executorService.submit(new ProductScraperTask(link, map));
+                executorService.submit(new ProductScraperTask(link, map, total, processedCount));
             }
 
             executorService.shutdown();
@@ -54,7 +64,6 @@ public class Worker {
         joiner.add("LABEL: " + label);
         map.forEach((k, v) -> joiner.add(k + "=" + v));
 
-//        map.entrySet().forEach(System.out::println);
         System.out.println(joiner);
 
     }

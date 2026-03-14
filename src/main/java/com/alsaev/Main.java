@@ -1,38 +1,22 @@
 package com.alsaev;
 
 import java.io.IOException;
-import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
-        int[] threads = {2, 4, 6, 8};
+        try (
+                ProcessInitiator<PetType> initiator = ProcessInitiator.<PetType>builder()
+                        .setEnumClass(PetType.class)
+                        .setWorkerClass(ProcessWorker.class)
+                        .setCountThreads(8)
+                        .setShowLogs(false)
+                        .build()
+        ) {
 
-        int i = 0;
-        Process[] processes = new Process[PetType.values().length];
-        for (PetType type : PetType.values()) {
-            try {
-                processes[i++] = new ProcessBuilder(
-                        "java",
-                        "-Dfile.encoding=UTF-8",
-                        "-cp",
-                        System.getProperty("java.class.path"),
-                        "com.alsaev.Worker",
-                        type.name(),
-                        "8"
-                ).inheritIO().start();
-            } catch (IOException e) {
-                throw new RuntimeException("Увы");
-            }
-
+            initiator.start();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
         }
-
-        try {
-            for (Process p : processes) p.waitFor();
-
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
 
     }
 

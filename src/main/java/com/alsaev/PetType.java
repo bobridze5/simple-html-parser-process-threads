@@ -1,6 +1,6 @@
 package com.alsaev;
 
-public enum PetType {
+public enum PetType implements Parsable {
     DOG("https://moyedem.ru/catalog/korm_dlya_sobak_/", "Собаки"),
     CAT("https://moyedem.ru/catalog/korm_dlya_koshek/", "Кошки"),
     FISH("https://moyedem.ru/catalog/korm_dlya_ryb/", "Рыбы");
@@ -13,10 +13,12 @@ public enum PetType {
         this.label = label;
     }
 
+    @Override
     public String getUrl() {
         return url;
     }
 
+    @Override
     public String getLabel() {
         return label;
     }
