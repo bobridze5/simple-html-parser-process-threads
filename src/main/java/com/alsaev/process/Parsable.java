@@ -1,4 +1,4 @@
-package com.alsaev;
+package com.alsaev.process;
 
 public interface Parsable {
     String getUrl();

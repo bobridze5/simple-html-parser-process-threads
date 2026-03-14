@@ -1,32 +1,28 @@
 package com.alsaev;
 
-import java.io.IOException;
+import com.alsaev.process.PetProcessWorker;
+import com.alsaev.process.PetType;
+import com.alsaev.process.ProcessInitiator;
+import com.alsaev.utils.Timer;
 
 public class Main {
     public static void main(String[] args) {
-        try (
-                ProcessInitiator<PetType> initiator = ProcessInitiator.<PetType>builder()
-                        .setEnumClass(PetType.class)
-                        .setWorkerClass(ProcessWorker.class)
-                        .setCountThreads(8)
-                        .setShowLogs(false)
-                        .build()
-        ) {
+        Timer timer = new Timer();
+        timer.start();
+
+        try (ProcessInitiator<PetType> initiator = ProcessInitiator.<PetType>builder()
+                .setEnumClass(PetType.class)
+                .setWorkerClass(PetProcessWorker.class)
+                .setCountThreads(8)
+                .setShowLogs(true)
+                .build()) {
 
             initiator.start();
-        } catch (IOException e) {
-            System.err.println(e.getMessage());
         }
 
+        timer.stop();
+
+        System.out.printf("Общее время выполнения: %.3f секунд\n", timer.getDurationSec());
     }
 
-
 }
-
-/*
-
-https://moyedem.ru/catalog/korm_dlya_sobak_/
-https://moyedem.ru/catalog/korm_dlya_koshek/
-https://moyedem.ru/catalog/korm_dlya_ryb/
-
- */

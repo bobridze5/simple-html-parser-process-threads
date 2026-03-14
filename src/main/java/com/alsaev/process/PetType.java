@@ -1,4 +1,4 @@
-package com.alsaev;
+package com.alsaev.process;
 
 public enum PetType implements Parsable {
     DOG("https://moyedem.ru/catalog/korm_dlya_sobak_/", "Собаки"),

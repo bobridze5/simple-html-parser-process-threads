@@ -1,4 +1,4 @@
-package com.alsaev;
+package com.alsaev.process;
 
 import java.io.IOException;
 
@@ -21,29 +21,30 @@ public class ProcessInitiator<E extends Enum<E> & Parsable> implements AutoClose
         return new Builder<>();
     }
 
-
-    public void start() throws IOException {
-        int i = 0;
-        E[] constants = enumClass.getEnumConstants();
-
-        for (E type : constants) {
-            processes[i++] = new ProcessBuilder(
-                    "java",
-                    "-Dfile.encoding=UTF-8",
-                    "-cp",
-                    System.getProperty("java.class.path"),
-                    workerClass.getName(),
-                    type.getLabel(),                // args[0]
-                    type.getUrl(),                  // args[1]
-                    String.valueOf(countThreads),   // args[2]
-                    String.valueOf(showLogs)        // args[3]
-            ).inheritIO().start();
-        }
-
+    public void start() {
         try {
+            int i = 0;
+            E[] constants = enumClass.getEnumConstants();
+
+            for (E type : constants) {
+                processes[i++] = new ProcessBuilder(
+                        "java",
+                        "-Dfile.encoding=UTF-8",
+                        "-cp",
+                        System.getProperty("java.class.path"),
+                        workerClass.getName(),
+                        type.getLabel(),                // args[0]
+                        type.getUrl(),                  // args[1]
+                        String.valueOf(countThreads),   // args[2]
+                        String.valueOf(showLogs)        // args[3]
+                ).inheritIO().start();
+            }
+
             for (Process p : processes) {
                 if (p != null) p.waitFor();
             }
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка при запуске процессов: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
